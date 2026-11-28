@@ -1,15 +1,23 @@
 package main
 
-import "fmt"
+import (
+	"net/http"
 
-func Print20() int {
-	res := 0
-	for i := 1; i <= 20; i++ {
-		res += i
-	}
-	return res
+	"github.com/julienschmidt/httprouter"
+)
+
+func RegisterHandler() *httprouter.Router {
+	router := httprouter.New()
+
+	router.POST("/user", CreateUser)
+	router.POST("/user/:id", Login)
+	router.GET("/videos/:vid-id/comments", Login)
+	router.GET("/videos/:vid-id/comments", Login)
+	router.DELETE("/videos/:vid-id/comments/:comment-id", Login)
+
+	return router
 }
-
 func main() {
-	fmt.Println("Hello, World!")
+	r := RegisterHandler()
+	http.ListenAndServe(":8888", r)
 }
