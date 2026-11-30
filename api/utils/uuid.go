@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"strconv"
+	"time"
 
 	"github.com/sony/sonyflake/v2"
 )
@@ -30,6 +31,10 @@ func init() {
 	}
 
 	sf, err = sonyflake.New(sonyflake.Settings{MachineID: machineIDFunc})
+}
+func GetCurrentTimestampSec() int {
+	ts, _ := strconv.Atoi(strconv.FormatInt(time.Now().UnixNano()/1000000000, 10))
+	return ts
 }
 
 func NewSnowId() (string, error) {

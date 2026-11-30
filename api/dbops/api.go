@@ -52,6 +52,29 @@ func DeleteUser(loginName string, pwd string) error {
 	return nil
 }
 
+func GetUser(loginName string) (*defs.User, error) {
+	stmtOut, err := dbConn.Prepare("SELECT id, pwd FROM users WHERE login_name = ?")
+	if err != nil {
+		log.Printf("%s", err)
+		return nil, err
+	}
+
+	var id int
+	var pwd string
+
+	err = stmtOut.QueryRow(loginName).Scan(&id, &pwd)
+	if err != nil && err != sql.ErrNoRows {
+		return nil, err
+	}
+	defer stmtOut.Close()
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+
+	res := &defs.User{Id: id, LoginName: loginName, Pwd: pwd}
+
+	return res, nil
+}
 func AddNewVideo(aid int, name string) (*defs.VideoInfo, error) {
 	//create uuid
 	vid, err := utils.NewSnowId()
