@@ -1,4 +1,4 @@
-package main
+package handler
 
 import (
 	"net/http"
@@ -10,15 +10,19 @@ type middleWareHandler struct {
 	r *httprouter.Router
 }
 
+// NewMiddleWareHandler 包装路由，预留会话校验中间件的位置
 func NewMiddleWareHandler(r *httprouter.Router) http.Handler {
 	m := middleWareHandler{}
 	m.r = r
 	return m
 }
+
 func (m middleWareHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	//check session
 	m.r.ServeHTTP(w, r)
 }
+
+// RegisterHandler 注册 api server 的路由
 func RegisterHandler() *httprouter.Router {
 	router := httprouter.New()
 
@@ -39,9 +43,4 @@ func RegisterHandler() *httprouter.Router {
 	router.GET("/videos/:vid-id/comments", ShowComments)
 
 	return router
-}
-func main() {
-	r := RegisterHandler()
-	mh := NewMiddleWareHandler(r)
-	http.ListenAndServe(":8888", mh)
 }

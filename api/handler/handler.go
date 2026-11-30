@@ -1,9 +1,8 @@
-package main
+package handler
 
 import (
 	"encoding/json"
 	"io"
-	"io/ioutil"
 	"log"
 	"net/http"
 	"webserver/api/dbops"
@@ -40,12 +39,11 @@ func CreateUser(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
 }
 
 func Login(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
-	res, _ := ioutil.ReadAll(r.Body)
+	res, _ := io.ReadAll(r.Body)
 	log.Printf("%s", res)
 	ubody := &defs.UserCredential{}
 	if err := json.Unmarshal(res, ubody); err != nil {
 		log.Printf("%s", err)
-		//io.WriteString(w, "wrong")
 		sendErrorResponse(w, defs.ErrorRequestBodyParseFailed)
 		return
 	}
@@ -53,12 +51,12 @@ func Login(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
 	// Validate the request body
 	uname := p.ByName("username")
 	log.Printf("Login url name: %s", uname)
-	log.Printf("Login body name: %s", ubody.Username)
-	if uname != ubody.Username {
+
+	if len(uname) <= 0 {
 		sendErrorResponse(w, defs.ErrorNotAuthUser)
 		return
 	}
-
+	ubody.Username = uname
 	log.Printf("%s", ubody.Username)
 	pwd, err := dbops.GetUserCredential(ubody.Username)
 	log.Printf("Login pwd: %s", pwd)
@@ -75,8 +73,6 @@ func Login(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
 	} else {
 		sendNormalResponse(w, string(resp), 200)
 	}
-
-	//io.WriteString(w, "signed in")
 }
 
 func GetUserInfo(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
@@ -92,6 +88,11 @@ func GetUserInfo(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
 		sendErrorResponse(w, defs.ErrorDBError)
 		return
 	}
+	if u == nil {
+		log.Printf("GetUserInfo: user %s not found", uname)
+		sendErrorResponse(w, defs.ErrorNotAuthUser)
+		return
+	}
 
 	ui := &defs.UserInfo{Id: u.Id}
 	if resp, err := json.Marshal(ui); err != nil {
@@ -99,7 +100,6 @@ func GetUserInfo(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
 	} else {
 		sendNormalResponse(w, string(resp), 200)
 	}
-
 }
 
 func AddNewVideo(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
@@ -108,7 +108,7 @@ func AddNewVideo(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
 		return
 	}
 
-	res, _ := ioutil.ReadAll(r.Body)
+	res, _ := io.ReadAll(r.Body)
 	nvbody := &defs.NewVideo{}
 	if err := json.Unmarshal(res, nvbody); err != nil {
 		log.Printf("%s", err)
@@ -129,54 +129,14 @@ func AddNewVideo(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
 	} else {
 		sendNormalResponse(w, string(resp), 201)
 	}
-
 }
-
-// func ListAllVideos(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
-// 	if !ValidateUser(w, r) {
-// 		return
-// 	}
-
-// 	uname := p.ByName("username")
-// 	vs, err := dbops.ListVideoInfo(uname, 0, utils.GetCurrentTimestampSec())
-// 	if err != nil {
-// 		log.Printf("Error in ListAllvideos: %s", err)
-// 		sendErrorResponse(w, defs.ErrorDBError)
-// 		return
-// 	}
-
-// 	vsi := &defs.VideosInfo{Videos: vs}
-// 	if resp, err := json.Marshal(vsi); err != nil {
-// 		sendErrorResponse(w, defs.ErrorInternalFaults)
-// 	} else {
-// 		sendNormalResponse(w, string(resp), 200)
-// 	}
-
-// }
-
-// func DeleteVideo(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
-// 	if !ValidateUser(w, r) {
-// 		return
-// 	}
-
-// 	vid := p.ByName("vid-id")
-// 	err := dbops.DeleteVideoInfo(vid)
-// 	if err != nil {
-// 		log.Printf("Error in DeletVideo: %s", err)
-// 		sendErrorResponse(w, defs.ErrorDBError)
-// 		return
-// 	}
-
-// 	go utils.SendDeleteVideoRequest(vid)
-// 	sendNormalResponse(w, "", 204)
-// }
 
 func PostComment(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
 	if !ValidateUser(w, r) {
 		return
 	}
 
-	reqBody, _ := ioutil.ReadAll(r.Body)
+	reqBody, _ := io.ReadAll(r.Body)
 
 	cbody := &defs.NewComment{}
 	if err := json.Unmarshal(reqBody, cbody); err != nil {
@@ -192,7 +152,6 @@ func PostComment(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
 	} else {
 		sendNormalResponse(w, "ok", 201)
 	}
-
 }
 
 func ShowComments(w http.ResponseWriter, r *http.Request, p httprouter.Params) {

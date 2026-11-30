@@ -1,4 +1,4 @@
-package main
+package handler
 
 import (
 	"encoding/json"
@@ -8,6 +8,7 @@ import (
 )
 
 func sendErrorResponse(w http.ResponseWriter, errResp defs.ErrResponse) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(errResp.HttpSC)
 	resStr, _ := json.Marshal(&errResp.Error)
 	io.WriteString(w, string(resStr))
