@@ -152,7 +152,7 @@ func ListComments(vid string, from, to int) ([]*defs.Comment, error) {
 	stmtOut, err := dbConn.Prepare(`
 		SELECT comments.id,users.login_name,comments.content 
 		FROM comments
-		INNER JOIN users ON comments.author_id =users.id
+		INNER JOIN users ON comments.author_id  =users.id
 		WHERE comments.video_id = ? AND comments.time > FROM_UNIXTIME(?) AND comments.time<= FROM_UNIXTIME(?)
 	`)
 	var res []*defs.Comment
@@ -169,5 +169,39 @@ func ListComments(vid string, from, to int) ([]*defs.Comment, error) {
 		c := &defs.Comment{Id: id, VideoId: vid, Content: context, Author: name}
 		res = append(res, c)
 	}
+	return res, nil
+}
+
+func ListVideoInfo(uname string, from, to int) ([]*defs.VideoInfo, error) {
+	stmtOut, err := dbConn.Prepare(`SELECT video_info.id, video_info.author_id, video_info.name, video_info.display_ctime FROM video_info 
+		INNER JOIN users ON video_info.author_id = users.id
+		WHERE users.login_name = ? AND video_info.create_time > FROM_UNIXTIME(?) AND video_info.create_time <= FROM_UNIXTIME(?) 
+		ORDER BY video_info.create_time DESC`)
+
+	var res []*defs.VideoInfo
+
+	if err != nil {
+		return res, err
+	}
+
+	rows, err := stmtOut.Query(uname, from, to)
+	if err != nil {
+		log.Printf("%s", err)
+		return res, err
+	}
+
+	for rows.Next() {
+		var id, name, ctime string
+		var aid int
+		if err := rows.Scan(&id, &aid, &name, &ctime); err != nil {
+			return res, err
+		}
+
+		vi := &defs.VideoInfo{Id: id, AuthorId: aid, Name: name, DisplayCtime: ctime}
+		res = append(res, vi)
+	}
+
+	defer stmtOut.Close()
+
 	return res, nil
 }

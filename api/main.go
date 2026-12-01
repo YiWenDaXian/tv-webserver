@@ -5,9 +5,14 @@ import (
 	"net/http"
 
 	"webserver/api/handler"
+	"webserver/api/session"
 )
 
+func Prepare() {
+	session.LoadSessionFromDB()
+}
 func main() {
+	Prepare()
 	r := handler.RegisterHandler()
 	mh := handler.NewMiddleWareHandler(r)
 

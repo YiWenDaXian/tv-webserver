@@ -3,9 +3,11 @@ package utils
 import (
 	"fmt"
 	"log"
+	"net/http"
 	"os"
 	"strconv"
 	"time"
+	"webserver/api/config"
 
 	"github.com/sony/sonyflake/v2"
 )
@@ -48,4 +50,13 @@ func NewSnowId() (string, error) {
 		return "", fmt.Errorf("生成唯一 ID 失败: %v", err)
 	}
 	return strconv.FormatInt(id, 10), nil
+}
+
+func SendDeleteVideoRequest(id string) {
+	addr := config.GetLbAddr() + ":9001"
+	url := "http://" + addr + "/video-delete-record/" + id
+	_, err := http.Get(url)
+	if err != nil {
+		log.Printf("Sending deleting video request error: %s", err)
+	}
 }

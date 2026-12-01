@@ -34,7 +34,7 @@ func RegisterHandler() *httprouter.Router {
 
 	router.POST("/user/:username/videos", AddNewVideo)
 
-	//router.GET("/user/:username/videos", ListAllVideos)
+	router.GET("/user/:username/videos", ListAllVideos)
 	//
 	//router.DELETE("/user/:username/videos/:vid-id", DeleteVideo)
 
