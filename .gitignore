@@ -4,3 +4,6 @@ script.txt
 
 /webserver
 /api/bin/
+/streamserver/bin/
+/streamserver/streamserver
+/streamserver/videos/
