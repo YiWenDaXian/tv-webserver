@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"strings"
 	"web/config"
 
 	"github.com/julienschmidt/httprouter"
@@ -99,14 +100,28 @@ func apiHandler(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
 
 }
 
+// newStreamProxy 构造指向 streamserver 的反向代理。
+// stream_addr 是完整地址（如 http://127.0.0.1:9000），这里不再手拼端口；
+// 末尾补 "/" 是为了让 NewSingleHostReverseProxy 正确拼接路径。
+func newStreamProxy() *httputil.ReverseProxy {
+	target, err := url.Parse(config.GetStreamAddr())
+	if err != nil || target.Host == "" {
+		log.Printf("invalid stream_addr %q: %v", config.GetStreamAddr(), err)
+		target, _ = url.Parse("http://127.0.0.1:9000")
+	}
+	if !strings.HasSuffix(target.Path, "/") {
+		target.Path += "/"
+	}
+	proxy := httputil.NewSingleHostReverseProxy(target)
+	// 视频/上传是流式响应，立即 flush，避免数据攒在缓冲区里导致播放卡顿
+	proxy.FlushInterval = -1
+	return proxy
+}
+
 func proxyVideoHandler(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
-	u, _ := url.Parse("http://" + config.GetLbAddr() + ":9000/")
-	proxy := httputil.NewSingleHostReverseProxy(u)
-	proxy.ServeHTTP(w, r)
+	newStreamProxy().ServeHTTP(w, r)
 }
 
 func proxyUploadHandler(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
-	u, _ := url.Parse("http://" + config.GetLbAddr() + ":9000/")
-	proxy := httputil.NewSingleHostReverseProxy(u)
-	proxy.ServeHTTP(w, r)
+	newStreamProxy().ServeHTTP(w, r)
 }

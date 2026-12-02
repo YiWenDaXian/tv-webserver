@@ -23,7 +23,7 @@ func RegisterHandler() *httprouter.Router {
 
 	router.POST("/upload/:vid-id", proxyUploadHandler)
 
-	// router.ServeFiles("/statics/*filepath", http.Dir("./templates"))
+	router.ServeFiles("/statics/*filepath", http.Dir("./templates"))
 
 	return router
 }

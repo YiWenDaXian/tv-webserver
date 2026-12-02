@@ -12,21 +12,22 @@ type SignedUp struct {
 }
 
 type VideoInfo struct {
-	Id           string
-	AuthorId     int
-	Name         string
-	DisplayCtime string
+	Id           string `json:"id"`
+	AuthorId     int    `json:"author_id"`
+	Name         string `json:"name"`
+	DisplayCtime string `json:"display_ctime"`
 }
+
 type Comment struct {
-	Id      string
-	VideoId string
-	Author  string
-	Content string
+	Id      string `json:"id"`
+	VideoId string `json:"video_id"`
+	Author  string `json:"author"`
+	Content string `json:"content"`
 }
 
 type SimpleSession struct {
-	UserName string
-	TTL      int64
+	UserName string `json:"user_name"`
+	TTL      int64  `json:"ttl"`
 }
 
 type UserInfo struct {
@@ -48,9 +49,9 @@ type Comments struct {
 
 // Data model
 type User struct {
-	Id        int
-	LoginName string
-	Pwd       string
+	Id        int    `json:"id"`
+	LoginName string `json:"login_name"`
+	Pwd       string `json:"-"`
 }
 
 type NewComment struct {

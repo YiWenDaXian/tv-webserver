@@ -1,0 +1,8 @@
+{
+    "lb_addr": "http://127.0.0.1:80",
+    "api_addr": "http://127.0.0.1:8888",
+    "stream_addr": "http://127.0.0.1:9000",
+    "scheduler_addr": "http://127.0.0.1:9001",
+    "web_addr": "http://127.0.0.1:8080",
+    "oss_addr": "oss-cn-beijing.aliyuncs.com"
+}

@@ -18,10 +18,25 @@ func init() {
 
 func request(b *ApiBody, w http.ResponseWriter, r *http.Request) {
 	var resp *http.Response
-	var err error
 
-	u, _ := url.Parse(b.Url)
-	u.Host = config.GetLbAddr() + ":" + u.Port()
+	// 用 api_addr 作为目标主机（api_addr 是完整地址，不再手拼端口），
+	// 只保留前端传过来的 path 和 query。
+	u, err := url.Parse(b.Url)
+	if err != nil {
+		re, _ := json.Marshal(ErrorRequestNotRecognized)
+		io.WriteString(w, string(re))
+		return
+	}
+	apiBase, err := url.Parse(config.GetApiAddr())
+	if err != nil || apiBase.Host == "" {
+		log.Printf("invalid api_addr %q: %v", config.GetApiAddr(), err)
+		re, _ := json.Marshal(ErrorInternalFaults)
+		w.WriteHeader(http.StatusInternalServerError)
+		io.WriteString(w, string(re))
+		return
+	}
+	u.Scheme = apiBase.Scheme
+	u.Host = apiBase.Host
 	newUrl := u.String()
 
 	switch b.Method {
