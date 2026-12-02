@@ -36,27 +36,32 @@ func auth(h httprouter.Handle) httprouter.Handle {
 	}
 }
 
+// apiPrefix 是 api server 的统一路由前缀。
+// 加上它之后，Nginx 只需按 location /api/ 原样透传（proxy_pass 不带尾斜杠），
+// 浏览器、Nginx 日志、后端日志三者的路径完全一致，排查问题不必再换算。
+const apiPrefix = "/api"
+
 // RegisterHandler 注册 api server 的路由
 func RegisterHandler() *httprouter.Router {
 	router := httprouter.New()
 
 	// 公开路由：注册、登录
-	router.POST("/user", CreateUser)
+	router.POST(apiPrefix+"/user", CreateUser)
 
-	router.POST("/user/:username", Login)
+	router.POST(apiPrefix+"/user/:username", Login)
 
 	// 需要登录的路由：统一经过 auth 中间件
-	router.GET("/user/:username", auth(GetUserInfo))
+	router.GET(apiPrefix+"/user/:username", auth(GetUserInfo))
 
-	router.POST("/user/:username/videos", auth(AddNewVideo))
+	router.POST(apiPrefix+"/user/:username/videos", auth(AddNewVideo))
 
-	router.GET("/user/:username/videos", auth(ListAllVideos))
+	router.GET(apiPrefix+"/user/:username/videos", auth(ListAllVideos))
 
-	router.DELETE("/user/:username/videos/:vid-id", auth(DeleteVideo))
+	router.DELETE(apiPrefix+"/user/:username/videos/:vid-id", auth(DeleteVideo))
 
-	router.POST("/videos/:vid-id/comments", auth(PostComment))
+	router.POST(apiPrefix+"/videos/:vid-id/comments", auth(PostComment))
 
-	router.GET("/videos/:vid-id/comments", auth(ShowComments))
+	router.GET(apiPrefix+"/videos/:vid-id/comments", auth(ShowComments))
 
 	return router
 }

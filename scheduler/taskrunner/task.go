@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log"
 	"os"
+	"path/filepath"
 	"scheduler/dbops"
 	"sync"
 )
@@ -17,7 +18,7 @@ func deleteVideo(vid string) error {
 	// 	log.Printf("Deleting video error, oss operation failed")
 	// 	return errors.New("Deleting video error")
 	// }
-	err := os.Remove(VIDEO_PATH + vid)
+	err := os.Remove(filepath.Join(VIDEO_PATH, filepath.Base(vid)))
 	if err != nil && !os.IsNotExist(err) {
 		log.Printf("Deleting video error, local operation failed: %v", err)
 		return err

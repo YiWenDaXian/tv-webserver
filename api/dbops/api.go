@@ -155,7 +155,7 @@ func ListComments(vid string, from, to int) ([]*defs.Comment, error) {
 		INNER JOIN users ON comments.author_id  =users.id
 		WHERE comments.video_id = ? AND comments.time > FROM_UNIXTIME(?) AND comments.time<= FROM_UNIXTIME(?)
 	`)
-	var res []*defs.Comment
+	res := make([]*defs.Comment, 0)
 	rows, err := stmtOut.Query(vid, from, to)
 	if err != nil {
 		return res, err
@@ -178,7 +178,7 @@ func ListVideoInfo(uname string, from, to int) ([]*defs.VideoInfo, error) {
 		WHERE users.login_name = ? AND video_info.create_time > FROM_UNIXTIME(?) AND video_info.create_time <= FROM_UNIXTIME(?) 
 		ORDER BY video_info.create_time DESC`)
 
-	var res []*defs.VideoInfo
+	res := make([]*defs.VideoInfo, 0)
 
 	if err != nil {
 		return res, err

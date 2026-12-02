@@ -56,7 +56,7 @@ func NewSnowId() (string, error) {
 // SendDeleteVideoRequest 通知 scheduler 记录一条视频删除任务。
 // scheduler_addr 是完整地址（如 http://127.0.0.1:9001），不再手拼端口。
 func SendDeleteVideoRequest(id string) {
-	url := strings.TrimRight(config.GetSchedulerAddr(), "/") + "/video-delete-record/" + id
+	url := strings.TrimRight(config.GetSchedulerAddr(), "/") + "/scheduler/video-delete-record/" + id
 	resp, err := http.Get(url)
 	if err != nil {
 		log.Printf("Sending deleting video request error: %s", err)

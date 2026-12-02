@@ -7,10 +7,14 @@ import (
 	"github.com/julienschmidt/httprouter"
 )
 
+// schedulerPrefix 是 scheduler 的统一路由前缀。
+// 注意：api/utils/misc.go 里的 SendDeleteVideoRequest 必须同步带上这个前缀。
+const schedulerPrefix = "/scheduler"
+
 func RegisterHandlers() *httprouter.Router {
 	router := httprouter.New()
 
-	router.GET("/video-delete-record/:vid-id", vidDelRecHandler)
+	router.GET(schedulerPrefix+"/video-delete-record/:vid-id", vidDelRecHandler)
 
 	return router
 }
