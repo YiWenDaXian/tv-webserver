@@ -83,19 +83,13 @@ func uploadHandler(w http.ResponseWriter, r *http.Request, p httprouter.Params) 
 		return
 	}
 
-	file, _, err := r.FormFile("file")
+	file, header, err := r.FormFile("file")
 	if err != nil {
 		log.Printf("Error when try to get file: %v", err)
 		sendErrorResponse(w, http.StatusInternalServerError, "Internal Error")
 		return
 	}
-
-	data, err := io.ReadAll(file)
-	if err != nil {
-		log.Printf("Read file error: %v", err)
-		sendErrorResponse(w, http.StatusInternalServerError, "Internal Error")
-		return
-	}
+	defer file.Close()
 
 	fn, ok := safeVideoPath(p.ByName("vid-id"))
 	if !ok {
@@ -110,12 +104,25 @@ func uploadHandler(w http.ResponseWriter, r *http.Request, p httprouter.Params) 
 		return
 	}
 
-	err = os.WriteFile(fn, data, 0666)
+	dst, err := os.Create(fn)
 	if err != nil {
-		log.Printf("Write file error: %v", err)
+		log.Printf("Create file error: %v", err)
 		sendErrorResponse(w, http.StatusInternalServerError, "Internal Error")
 		return
 	}
+	defer dst.Close()
+
+	// 流式写盘：io.Copy 以固定缓冲（默认 32KB）边读边写，
+	// 峰值内存与文件大小无关，避免 io.ReadAll 把整个视频读进内存。
+	n, err := io.Copy(dst, file)
+	if err != nil {
+		log.Printf("Copy file error: %v (wrote %d bytes)", err, n)
+		// 上传中断会留下半个文件，删掉避免播放到损坏内容
+		_ = os.Remove(fn)
+		sendErrorResponse(w, http.StatusInternalServerError, "Internal Error")
+		return
+	}
+	log.Printf("Uploaded %q -> %s (%d bytes)", header.Filename, fn, n)
 
 	//ossfn := "videos/" + fn
 	//path := "./videos/" + fn
